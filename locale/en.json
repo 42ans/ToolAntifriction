@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Tool call reliability",
-    "description": "Reduces failures while an LLM calls tools on DeepSeek Harness. States the file tools' encoding contract, probes the runtime behind the shell tools, explains a version gap instead of a retry, keeps a cancelled call's completed output, and requires long calls to run in the background."
+    "description": "Reduces failures while an LLM calls tools on DeepSeek Harness. States the file tools' encoding contract, probes the runtime behind the shell tools, explains a version gap with a rewrite, names where a cancellation came from, and requires long calls to run in the background."
   }
 }

@@ -8,6 +8,7 @@
       config: {}
       # encodingFacts: true
       # probeRuntimes: true
+      # probeTimeoutMs: 15000
       # probeRefreshMs: 900000
       # versionFactsInPrompt: true
       # versionDiagnosis: true
@@ -15,3 +16,4 @@
       # cancelExplainCause: true
       # backgroundLongTasks: true
       # backgroundThresholdMs: 120000
+      # maxFactChars: 2400
