@@ -66,9 +66,9 @@ DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 
 ## 安装
 
-安装入口在 Plugins 页面的添加插件操作。目标可以是本地仓库目录，也可以是 npm 包名；发布前只有本地目录可用。
+安装入口在 Plugins 页面的添加插件操作，目标填包名 `dsh-tool-antifriction`。在 profile 目录执行 `dsh plugin --profile <profile> add dsh-tool-antifriction` 得到同样的结果。
 
-从本地目录安装时，先在仓库里执行 `npm install`：配置模式来自 `@deepseek-ai/schemastery`，设置页需要这个依赖。
+从本地仓库目录安装时，先在仓库里执行 `npm install`，设置页依赖的 `@deepseek-ai/schemastery` 才能解析。
 
 改动插件代码后需要停用再启用该行，模块才会重新加载。
 
@@ -78,7 +78,7 @@ DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 
 ## 开发
 
-方案对比、未决问题与交接记录在 [docs/](docs/) 下，版本差异手册的维护方式见 [docs/handbook.md](docs/handbook.md)。
+方案对比、未决问题与交接记录在 [docs](https://github.com/42ans/ToolAntifriction/tree/main/docs) 下，版本差异手册的维护方式见 [docs/handbook.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/handbook.md)。
 
 ## 许可
 
