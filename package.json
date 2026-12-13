@@ -1,19 +1,27 @@
 {
   "name": "dsh-tool-antifriction",
   "version": "0.0.1",
-  "description": "Reduce the problems an LLM running on DeepSeek Harness hits when calling tools.",
+  "description": "Tool call reliability for DeepSeek Harness: fewer failures and retries while an LLM calls tools.",
   "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=20"
   },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
   "files": [
     "index.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "docs",
     "icon.svg",
     "README.md"
   ],
-  "scripts": {}
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "工具调用可靠性",
+    "description": "减少模型在 DeepSeek Harness 上调用工具时的失败。当前仅安装包骨架，尚未启用检查。"
+  }
+}

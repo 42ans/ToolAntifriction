@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tool call reliability",
+    "description": "Reduces failures while an LLM calls tools on DeepSeek Harness. Only the package skeleton is installed; no checks are active yet."
+  }
+}
