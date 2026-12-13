@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { apply } from '../index.js'
+
+/** A tool registry stand-in exposing the given tool names and parameters. */
+function tools(map, registered) {
+  return {
+    get(name) {
+      const parameters = map[name]
+      if (parameters === undefined) return undefined
+      return {
+        name,
+        parameters: {
+          type: 'object',
+          properties: Object.fromEntries(parameters.map(key => [key, { type: 'string' }])),
+        },
+      }
+    },
+    register(definition) {
+      registered.push(definition)
+      return () => {}
+    },
+    definitions() {
+      return Object.keys(map).map(name => this.get(name))
+    },
+  }
+}
+
+/**
+ * A plugin context stand-in that records every contribution and gives the
+ * probe no shell executor, so activation stays synchronous.
+ */
+function pluginCtx(map) {
+  const sections = []
+  const contexts = []
+  const listeners = []
+  const registered = []
+  return {
+    sections,
+    contexts,
+    listeners,
+    registered,
+    ctx: {
+      tools: tools(map, registered),
+      systemPrompt: {
+        section(definition) {
+          sections.push(definition)
+          return () => {}
+        },
+        context(definition) {
+          contexts.push(definition)
+          return () => {}
+        },
+      },
+      on(name, listener) {
+        listeners.push({ name, listener })
+        return () => {}
+      },
+      get() {
+        return undefined
+      },
+      interval() {
+        return () => {}
+      },
+      logger: { warn() {} },
+    },
+  }
+}
+
+const FILESYSTEM = {
+  read: ['path', 'offset', 'limit'],
+  write: ['file_path', 'content'],
+  edit: ['file_path', 'old_string', 'new_string'],
+  glob: ['pattern'],
+  grep: ['pattern'],
+}
+
+const SHELL = {
+  pwsh: ['command', 'timeout', 'run_in_background'],
+  job_output: ['job_id', 'wait'],
+  job_kill: ['job_id'],
+  job_list: [],
+}
+
+test('the default config contributes two sections, one context, and two listeners', () => {
+  const { ctx, sections, contexts, listeners } = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(ctx, undefined)
+  assert.deepEqual(sections.map(section => section.name), ['antifriction:encoding', 'antifriction:long-calls'])
+  assert.deepEqual(contexts.map(context => context.name), ['antifriction:runtime'])
+  assert.deepEqual(listeners.map(entry => entry.name), ['tools/post-execute', 'tools/post-execute'])
+})
+
+test('the sections are evaluated lazily and carry text', () => {
+  const { ctx, sections } = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(ctx, undefined)
+  for (const section of sections) {
+    assert.equal(typeof section.text, 'function')
+    assert.equal(section.interpolate, false)
+    assert.ok(section.text().length > 0)
+    assert.ok(Number.isFinite(section.order))
+  }
+})
+
+test('the runtime context is empty until a probe settles', () => {
+  const { ctx, contexts } = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(ctx, undefined)
+  assert.equal(contexts[0].text(), '')
+})
+
+test('every document switch removed leaves only the defaults that remain on', () => {
+  const { ctx, sections, contexts, registered } = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(ctx, {
+    encodingFacts: false,
+    backgroundLongTasks: false,
+    versionFactsInPrompt: false,
+    versionDiagnosis: false,
+    cancelExplainCause: false,
+    cancelPreserveResult: false,
+    probeRuntimes: false,
+  })
+  assert.deepEqual(sections, [])
+  assert.deepEqual(contexts, [])
+  assert.deepEqual(registered, [])
+})
+
+test('the lookup tool is registered only while probing is on', () => {
+  const withProbe = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(withProbe.ctx, undefined)
+  assert.deepEqual(withProbe.registered.map(definition => definition.name), ['runtime_facts'])
+  const definition = withProbe.registered[0]
+  assert.equal(typeof definition.execute, 'function')
+  assert.equal(typeof definition.output.render, 'function')
+  assert.deepEqual(definition.output.render({}, { text: 'ok', probed: true }), [{ type: 'text', text: 'ok' }])
+
+  const withoutProbe = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(withoutProbe.ctx, { probeRuntimes: false })
+  assert.deepEqual(withoutProbe.registered, [])
+})
+
+test('an unknown key fails at activation, not silently', () => {
+  const { ctx } = pluginCtx(FILESYSTEM)
+  assert.throws(() => apply(ctx, { encodingFact: true }), /unknown config key/)
+})

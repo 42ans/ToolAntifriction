@@ -1,3 +1,17 @@
+# Tool call reliability for DeepSeek Harness.
+#
+# Every key is optional; the defaults live in lib/config.js and are documented
+# in README.md. Uncomment a key to override it in a profile patch.
 - insert:
     - id: antifriction
       name: dsh-tool-antifriction
+      config: {}
+      # encodingFacts: true
+      # probeRuntimes: true
+      # probeRefreshMs: 900000
+      # versionFactsInPrompt: true
+      # versionDiagnosis: true
+      # cancelPreserveResult: true
+      # cancelExplainCause: true
+      # backgroundLongTasks: true
+      # backgroundThresholdMs: 120000

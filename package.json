@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-antifriction",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Tool call reliability for DeepSeek Harness: fewer failures and retries while an LLM calls tools.",
   "type": "module",
   "license": "MIT",
@@ -14,11 +14,16 @@
   },
   "files": [
     "index.js",
+    "lib",
+    "data",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
     "README.md"
   ],
+  "scripts": {
+    "test": "node --test"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
