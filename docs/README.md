@@ -11,5 +11,6 @@
 | [implementation.md](implementation.md) | 文件地图与三个关键判断：工具清单来源、取消取回窗口、版本判定 | 与代码同步维护 |
 | [handbook.md](handbook.md) | 版本差异手册的字段、检测模式写法与新增条目流程 | 与 `data/handbook.js` 同步维护 |
 | [status.md](status.md) | 五项能力的实测状态、未实测项与下一步 | 每轮收尾时更新 |
+| [release.md](release.md) | 发布步骤、已发布版本与校验记录 | 每次发布时更新 |
 
 新增文档时同步补进本表。
