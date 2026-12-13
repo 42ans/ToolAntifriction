@@ -39,3 +39,4 @@ npm 包名：`dsh-tool-antifriction`
 ## 交接记录
 
 - 2026-12-13：记录构想；初始化 git 与 npm；建立可安装的最小 bundle 骨架，尚未注册任何工具。骨架已在当前 profile 安装，插件条目处于激活状态，图标在小尺寸下可辨认。Plugins 页面的实际渲染与标题显示未经浏览器验证。
+- 2026-12-13：整理五类失败面与可介入挂点，见 docs/failure-analysis.md。
