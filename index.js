@@ -15,8 +15,9 @@
  *    a subagent is discouraged, because a blocked turn is the turn that gets
  *    cancelled.
  *
- * Nothing here registers a service or a tool; every contribution is a prompt
- * section, a context, or a `tools/post-execute` decision.
+ * Nothing here registers a service. The contributions are two prompt sections,
+ * one prompt context, one query tool, and decisions on `tools/execute` and
+ * `tools/post-execute`.
  */
 
 import { attachCancelPolicy } from './lib/cancel.js'

@@ -83,12 +83,12 @@ const SHELL = {
   job_list: [],
 }
 
-test('the default config contributes two sections, one context, and two listeners', () => {
+test('the default config contributes two sections, one context, and three listeners', () => {
   const { ctx, sections, contexts, listeners } = pluginCtx({ ...FILESYSTEM, ...SHELL })
   apply(ctx, undefined)
   assert.deepEqual(sections.map(section => section.name), ['antifriction:encoding', 'antifriction:long-calls'])
   assert.deepEqual(contexts.map(context => context.name), ['antifriction:runtime'])
-  assert.deepEqual(listeners.map(entry => entry.name), ['tools/post-execute', 'tools/post-execute'])
+  assert.deepEqual(listeners.map(entry => entry.name), ['tools/post-execute', 'tools/execute', 'tools/post-execute'])
 })
 
 test('the sections are evaluated lazily and carry text', () => {
