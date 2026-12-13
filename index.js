@@ -15,29 +15,29 @@
  *    a subagent is discouraged, because a blocked turn is the turn that gets
  *    cancelled.
  *
+ * Every switch is volatile, so the Settings page can change one while the
+ * session runs: the contributions stay registered and read the current value
+ * when they render, instead of deciding once in `apply`.
+ *
  * Nothing here registers a service. The contributions are two prompt sections,
  * one prompt context, one query tool, and decisions on `tools/execute` and
  * `tools/post-execute`.
  */
 
 import { attachCancelPolicy } from './lib/cancel.js'
-import { normalizeConfig } from './lib/config.js'
+import { Config, normalizeConfig, readConfig } from './lib/config.js'
 import { attachVersionDiagnosis } from './lib/diagnose.js'
 import { encodingSectionText, longCallSectionText, runtimeFactsText } from './lib/facts.js'
 import { createProber } from './lib/probe.js'
 import { registerRuntimeFactsTool } from './lib/tool.js'
+
+export { Config }
 
 /** Cordis plugin name used by loader diagnostics. */
 export const name = 'antifriction'
 
 /** Services this bundle reads; everything else is optional. */
 export const inject = ['tools', 'systemPrompt']
-
-/** A prober stand-in for a composition that disabled probing. */
-const NO_PROBE = {
-  current: undefined,
-  async refresh() {},
-}
 
 /** Section order: after the tool guidance the shell and filesystem tools add. */
 const ENCODING_ORDER = 1100
@@ -51,45 +51,41 @@ const RUNTIME_CONTEXT_ORDER = 130
 /**
  * Install the bundle's contributions.
  * @param ctx - the plugin context; every registration is owned by it.
- * @param rawConfig - the row's config, merged over the documented defaults.
+ * @param rawConfig - the row's config, whose volatile fields update in place.
  */
 export function apply(ctx, rawConfig) {
-  const config = normalizeConfig(rawConfig)
+  /** The current config, read fresh so a Settings edit applies to the next render. */
+  const current = () => normalizeConfig(readConfig(rawConfig))
+  // Validate once here so a misspelled row key fails at activation rather than
+  // at the first prompt assembly.
+  current()
 
-  const prober = config.probeRuntimes === true ? createProber(ctx, config) : NO_PROBE
-  if (config.probeRuntimes === true) {
-    prober.start()
-    registerRuntimeFactsTool(ctx, prober, config)
-  }
+  const prober = createProber(ctx, current)
+  prober.start()
+  registerRuntimeFactsTool(ctx, prober, current)
 
-  if (config.encodingFacts === true) {
-    ctx.systemPrompt.section({
-      name: 'antifriction:encoding',
-      order: ENCODING_ORDER,
-      // Evaluated per assembly with that assembly's tool admission.
-      text: context => encodingSectionText(ctx, context),
-      interpolate: false,
-    })
-  }
+  ctx.systemPrompt.section({
+    name: 'antifriction:encoding',
+    order: ENCODING_ORDER,
+    // Evaluated per assembly with that assembly's tool admission.
+    text: context => (current().encodingFacts === true ? encodingSectionText(ctx, context) : ''),
+    interpolate: false,
+  })
 
-  if (config.backgroundLongTasks === true) {
-    ctx.systemPrompt.section({
-      name: 'antifriction:long-calls',
-      order: LONG_CALL_ORDER,
-      text: context => longCallSectionText(ctx, config, context),
-      interpolate: false,
-    })
-  }
+  ctx.systemPrompt.section({
+    name: 'antifriction:long-calls',
+    order: LONG_CALL_ORDER,
+    text: context => (current().backgroundLongTasks === true ? longCallSectionText(ctx, current(), context) : ''),
+    interpolate: false,
+  })
 
-  if (config.versionFactsInPrompt === true) {
-    ctx.systemPrompt.context({
-      name: 'antifriction:runtime',
-      order: RUNTIME_CONTEXT_ORDER,
-      text: () => runtimeFactsText(prober.current, config),
-      interpolate: false,
-    })
-  }
+  ctx.systemPrompt.context({
+    name: 'antifriction:runtime',
+    order: RUNTIME_CONTEXT_ORDER,
+    text: () => runtimeFactsText(prober.current, current()),
+    interpolate: false,
+  })
 
-  attachVersionDiagnosis(ctx, config, prober)
-  attachCancelPolicy(ctx, config)
+  attachVersionDiagnosis(ctx, current, prober)
+  attachCancelPolicy(ctx, current)
 }

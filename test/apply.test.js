@@ -108,7 +108,7 @@ test('the runtime context is empty until a probe settles', () => {
   assert.equal(contexts[0].text(), '')
 })
 
-test('every document switch removed leaves only the defaults that remain on', () => {
+test('every switch off leaves the contributions registered but silent', async () => {
   const { ctx, sections, contexts, registered } = pluginCtx({ ...FILESYSTEM, ...SHELL })
   apply(ctx, {
     encodingFacts: false,
@@ -119,23 +119,24 @@ test('every document switch removed leaves only the defaults that remain on', ()
     cancelPreserveResult: false,
     probeRuntimes: false,
   })
-  assert.deepEqual(sections, [])
-  assert.deepEqual(contexts, [])
-  assert.deepEqual(registered, [])
+  assert.equal(sections.length, 2)
+  for (const section of sections) assert.equal(section.text(), '')
+  assert.equal(contexts.length, 1)
+  assert.equal(contexts[0].text(), '')
+  assert.deepEqual(registered.map(definition => definition.name), ['runtime_facts'])
+  const value = await registered[0].execute({})
+  assert.equal(value.probed, false)
+  assert.match(value.text, /switched off/)
 })
 
-test('the lookup tool is registered only while probing is on', () => {
-  const withProbe = pluginCtx({ ...FILESYSTEM, ...SHELL })
-  apply(withProbe.ctx, undefined)
-  assert.deepEqual(withProbe.registered.map(definition => definition.name), ['runtime_facts'])
-  const definition = withProbe.registered[0]
+test('the lookup tool is registered and works while probing is on', async () => {
+  const { ctx, registered } = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(ctx, undefined)
+  assert.deepEqual(registered.map(definition => definition.name), ['runtime_facts'])
+  const definition = registered[0]
   assert.equal(typeof definition.execute, 'function')
   assert.equal(typeof definition.output.render, 'function')
   assert.deepEqual(definition.output.render({}, { text: 'ok', probed: true }), [{ type: 'text', text: 'ok' }])
-
-  const withoutProbe = pluginCtx({ ...FILESYSTEM, ...SHELL })
-  apply(withoutProbe.ctx, { probeRuntimes: false })
-  assert.deepEqual(withoutProbe.registered, [])
 })
 
 test('an unknown key fails at activation, not silently', () => {

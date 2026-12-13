@@ -90,7 +90,7 @@ test('a pwsh call belongs to the powershell family', () => {
 
 test('a parse failure on an old runtime gets one diagnosis with the rewrite', async () => {
   const { ctx, listeners } = hookCtx()
-  attachVersionDiagnosis(ctx, { versionDiagnosis: true }, proberWith('5.1.19041.1'))
+  attachVersionDiagnosis(ctx, () => ({ versionDiagnosis: true }), proberWith('5.1.19041.1'))
   assert.equal(listeners.length, 1)
   assert.equal(listeners[0].name, 'tools/post-execute')
 
@@ -105,7 +105,7 @@ test('a parse failure on an old runtime gets one diagnosis with the rewrite', as
 
 test('the same entry is explained once per session', async () => {
   const { ctx, listeners } = hookCtx()
-  attachVersionDiagnosis(ctx, { versionDiagnosis: true }, proberWith('5.1.19041.1'))
+  attachVersionDiagnosis(ctx, () => ({ versionDiagnosis: true }), proberWith('5.1.19041.1'))
   const listener = listeners[0].listener
   const exec = { name: 'pwsh', agent: { id: 'a' } }
 
@@ -120,7 +120,7 @@ test('the same entry is explained once per session', async () => {
 
 test('a failure the handbook cannot place stays untouched', async () => {
   const { ctx, listeners } = hookCtx()
-  attachVersionDiagnosis(ctx, { versionDiagnosis: true }, proberWith('5.1.19041.1'))
+  attachVersionDiagnosis(ctx, () => ({ versionDiagnosis: true }), proberWith('5.1.19041.1'))
   const decision = await run(listeners[0].listener, { name: 'pwsh', agent: { id: 'a' } }, ranAndFailed('CommandNotFoundException plus anything'))
   assert.equal(decision.additionalContexts, undefined)
 })
@@ -128,14 +128,15 @@ test('a failure the handbook cannot place stays untouched', async () => {
 test('an unprobed runtime is asked for a version instead of being blamed', async () => {
   const { ctx, listeners } = hookCtx()
   const prober = proberWith(undefined)
-  attachVersionDiagnosis(ctx, { versionDiagnosis: true }, prober)
+  attachVersionDiagnosis(ctx, () => ({ versionDiagnosis: true }), prober)
   const decision = await run(listeners[0].listener, { name: 'pwsh', agent: { id: 'a' } }, ranAndFailed(PS_5_1_CHAIN))
   assert.equal(decision.additionalContexts, undefined)
   assert.equal(prober.calls.refresh, 1)
 })
 
-test('the switch off installs no listener', () => {
+test('the switch off leaves a failure untouched', async () => {
   const { ctx, listeners } = hookCtx()
-  attachVersionDiagnosis(ctx, { versionDiagnosis: false }, proberWith('5.1.19041.1'))
-  assert.deepEqual(listeners, [])
+  attachVersionDiagnosis(ctx, () => ({ versionDiagnosis: false }), proberWith('5.1.19041.1'))
+  const decision = await run(listeners[0].listener, { name: 'pwsh', agent: { id: 'a' } }, ranAndFailed(PS_5_1_CHAIN))
+  assert.equal(decision.additionalContexts, undefined)
 })

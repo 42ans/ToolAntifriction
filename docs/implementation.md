@@ -4,8 +4,9 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| [`index.js`](../index.js) | 装配：注册两个提示词小节、一个运行时上下文、一个查询工具、三个结果改写监听器 |
-| [`lib/config.js`](../lib/config.js) | 默认值与校验，未知键与错误类型在加载时抛错 |
+| [`index.js`](../index.js) | 装配：两个提示词小节、一个运行时上下文、一个查询工具、三个结果改写监听器，以及导出的 `Config` |
+| [`client.js`](../client.js) | 浏览器半：Settings 里的一页与导航图标，直接读写插件行的配置 |
+| [`lib/config.js`](../lib/config.js) | `Config` 模式、默认值、按需读取与校验，未知键在加载时抛错 |
 | [`lib/probe.js`](../lib/probe.js) | 通过 `ctx.shell` 运行探测命令，按方言依次尝试，缓存快照并定期刷新 |
 | [`lib/facts.js`](../lib/facts.js) | 三处模型可见文本的渲染，工具清单取自当次组装的准入集合 |
 | [`lib/diagnose.js`](../lib/diagnose.js) | 失败判定与手册匹配，命中且版本不足时给出改写 |
@@ -14,6 +15,8 @@
 | [`lib/messages.js`](../lib/messages.js) | 上下文消息构造，来源标记为 `antifriction` |
 | [`lib/codes.js`](../lib/codes.js) | 取消相关的两个错误码 |
 | [`data/handbook.js`](../data/handbook.js) | 版本差异手册与匹配函数 |
+| [`assets/brand/`](../assets/brand/) | 品牌标志，README 与设置页共用 |
+
 
 ## 三个关键判断
 
@@ -55,9 +58,23 @@ block 会丢弃工具主体 deferred 的上下文，插件需要把 `result.addi
 
 同一条目对同一会话只解释一次，避免连续失败刷屏。
 
+## 设置页怎样改到运行中的插件
+
+三个约束决定了这条路径。
+
+一是写入通道只有一个。浏览器半没有直接写 profile 的手段，能让设置改动落盘的入口是设置文档：`ctx.remote.settings.describe()` 读回条目，`update(namespace, patch, revision)` 写回，中间带着读到的 revision，冲突时服务端拒绝而不是覆盖。
+
+二是设置文档只收 volatile 字段。`dsh-settings` 用 `volatileForm(schema)` 从 `Config` 里挑出可编辑字段，写回时再用 `isVolatilePath` 挡住非 volatile 字段。所以 `Config` 的十一个字段全部声明 `.volatile()`，否则设置页没有可写的东西。
+
+三是 volatile 字段不重启插件。`apply` 只跑一次，字段值在原地更新，读取要显式调用 `field.get()`。因此 `index.js` 把配置读成一个函数 `current()`，每个渲染与每个监听器都重新读一次：开关关掉时提示词小节返回空串，被 `renderPrompt` 过滤掉；诊断与取消的监听器常驻，进入时先看开关；探测器的定时器按当前开关与结果年龄决定是否重探。
+
+代价是每处使用都多一次十一个字段的合并，与一次提示词组装或一次工具结果相比可以忽略。
+
+`runtime_facts` 在关闭探测后仍然注册，调用时返回一句「本次会话没有开启探测」。这样开关对一个已经在会话里的模型也说得清楚，不必让它等一次插件重载。
+
 ## 验证
 
-单元测试 `node --test` 共 59 项，覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源与相位、工具查询与装配，全部通过。
+单元测试 `node --test` 共 66 项，覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源与相位、工具查询、装配与设置页组件，全部通过。
 
 手册中 PowerShell 条目引用的报错文本，是在 Windows PowerShell 5.1 上实际运行对应命令后捕获的 stderr，写入 `test/handbook.test.js` 作为回归输入。
 
@@ -69,13 +86,15 @@ block 会丢弃工具主体 deferred 的上下文，插件需要把 `result.addi
 - 用需要 PowerShell 7 的语法触发真实失败，诊断消息在失败结果之后进入会话，写明所需版本、本次版本与改写命令。
 - 普通命令在 `tools/execute` 监听挂载后照常成功，监听不改写结果。
 - 运行期间取消一次：工具返回 `Error: tool call aborted`，插件写明「命令运行期间取消」与「用户停止本轮」，并给出等待而非立即重试的建议。
+- `Config` 生效：检查提供方列出该行的模式状态为 `schema`，十一个字段都带 `x-cordis.volatile`。
+- 设置页注册进当前页面的 `settings.section` 与 `settings.section.icon`，两条占用记录均为 `active`。
 
 未实测：
 
 - 调用已完成、取消随后到达时的输出取回。窗口在工具主体返回与调度层替换之间，自检无法精确落点；该接缝按源码语义单独测试。
 - 后台任务与子代理规则的长期效果。
+- 设置页的实际渲染。`127.0.0.1` 的页面需要启动时打印的令牌，自检拿不到；组件结构、读写流程与中英文案由 `test/client.test.js` 在无浏览器环境下驱动验证。
 
 ## 尚未完成
 
-- DSH 设置页表单。生成表单需要导出 schemastery 的 `Config`，而本包按无依赖方式发布，插件无法在运行目录解析 `@deepseek-ai/*`。两条路：把 `@deepseek-ai/schemastery` 列为依赖，或在客户端半注册独立设置页签。当前用插件行 `config` 提供开关，改动后需停用再启用。
 - bash 与 ripgrep 条目的触发文本尚未逐条实测，先按权威文档录入。

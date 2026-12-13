@@ -1,4 +1,6 @@
-# dsh-tool-antifriction
+![42ANS Workshop](assets/brand/logo-horizontal-small.svg)
+
+# DSH Tool Antifriction
 
 DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 
@@ -44,7 +46,7 @@ DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 
 ## 开关
 
-配置写在插件行的 `config` 下，全部可选。
+设置页在 Settings 的侧栏里，五个能力各有开关，改动作用于下一次工具调用。同样的值也可以写在插件行的 `config` 下，全部可选。
 
 | 键 | 默认 | 作用 |
 | --- | --- | --- |
@@ -60,17 +62,19 @@ DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 | `backgroundThresholdMs` | `120000` | 判定为长任务的时长阈值 |
 | `maxFactChars` | `2400` | 运行时快照的字符上限 |
 
-未知键与错误类型在加载时抛错，不做静默回退。
+未知键与错误类型在加载时抛错，不做静默回退。数值型字段通过插件行配置设置。
 
 ## 安装
 
 安装入口在 Plugins 页面的添加插件操作。目标可以是本地仓库目录，也可以是 npm 包名；发布前只有本地目录可用。
 
+从本地目录安装时，先在仓库里执行 `npm install`：配置模式来自 `@deepseek-ai/schemastery`，设置页需要这个依赖。
+
 改动插件代码后需要停用再启用该行，模块才会重新加载。
 
 ## 验证
 
-`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源与 `apply` 装配共 59 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
+`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源与 `apply` 装配共 66 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
 
 ## 开发
 
@@ -78,4 +82,4 @@ DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。
+GPL-3.0-or-later，见 [LICENSE](LICENSE)。

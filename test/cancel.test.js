@@ -61,7 +61,7 @@ test('every cancellation source is named', () => {
 
 test('a cancelled call keeps the output it had already produced', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: true, cancelExplainCause: true })
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: true, cancelExplainCause: true }))
   const { execute, post: after } = byName(listeners)
 
   const exec = { name: 'pwsh', agent: { id: 'a' }, signal: AbortSignal.abort({ kind: 'user' }) }
@@ -79,7 +79,7 @@ test('a cancelled call keeps the output it had already produced', async () => {
 
 test('a cancellation that arrives before the pipeline replaces the success is still preserved', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: true, cancelExplainCause: true })
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: true, cancelExplainCause: true }))
   const { execute, post: after } = byName(listeners)
 
   const exec = { name: 'pwsh', agent: { id: 'a' }, signal: AbortSignal.abort({ kind: 'parent' }) }
@@ -93,7 +93,7 @@ test('a cancellation that arrives before the pipeline replaces the success is st
 
 test('a call cancelled before its body ran is explained, not restored', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: true, cancelExplainCause: true })
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: true, cancelExplainCause: true }))
   const { post: after } = byName(listeners)
 
   const exec = { name: 'read', agent: { id: 'a' }, signal: AbortSignal.abort({ kind: 'user' }) }
@@ -107,11 +107,11 @@ test('a call cancelled before its body ran is explained, not restored', async ()
 
 test('cause naming alone leaves the aborted result in place', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: false, cancelExplainCause: true })
-  assert.deepEqual(listeners.map(entry => entry.name), ['tools/post-execute'])
-  const { post: after } = byName(listeners)
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: false, cancelExplainCause: true }))
+  const { execute, post: after } = byName(listeners)
 
   const exec = { name: 'pwsh', agent: { id: 'a' }, signal: AbortSignal.abort({ kind: 'hook', reason: 'budget' }) }
+  await execute(exec, async () => REAL_OUTPUT)
   const decision = await post(after, exec, abortedResult())
   assert.equal(decision.kind, 'accept')
   assert.match(decision.additionalContexts[0].content[0].text, /a plugin hook cancelled it: budget/)
@@ -119,7 +119,7 @@ test('cause naming alone leaves the aborted result in place', async () => {
 
 test('an unrelated success is left alone', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: true, cancelExplainCause: true })
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: true, cancelExplainCause: true }))
   const { execute, post: after } = byName(listeners)
 
   const exec = { name: 'pwsh', agent: { id: 'a' }, signal: new AbortController().signal }
@@ -130,7 +130,7 @@ test('an unrelated success is left alone', async () => {
 
 test('a decision made further down the waterfall is not overridden', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: true, cancelExplainCause: true })
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: true, cancelExplainCause: true }))
   const { post: after } = byName(listeners)
 
   const exec = { name: 'pwsh', agent: { id: 'a' }, signal: AbortSignal.abort({ kind: 'user' }) }
@@ -139,8 +139,13 @@ test('a decision made further down the waterfall is not overridden', async () =>
   assert.equal(decision, blocked)
 })
 
-test('both switches off install nothing', () => {
+test('both switches off leave a finished call untouched', async () => {
   const { ctx, listeners } = hookCtx()
-  attachCancelPolicy(ctx, { cancelPreserveResult: false, cancelExplainCause: false })
-  assert.deepEqual(listeners, [])
+  attachCancelPolicy(ctx, () => ({ cancelPreserveResult: false, cancelExplainCause: false }))
+  const { execute, post: after } = byName(listeners)
+
+  const exec = { name: 'pwsh', agent: { id: 'a' }, signal: AbortSignal.abort({ kind: 'user' }) }
+  await execute(exec, async () => REAL_OUTPUT)
+  const decision = await post(after, exec, abortedResult())
+  assert.deepEqual(decision, { kind: 'accept' })
 })
