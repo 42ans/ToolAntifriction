@@ -1,7 +1,7 @@
 {
   "name": "dsh-tool-antifriction",
-  "version": "0.2.0",
-  "description": "Tool call reliability for DeepSeek Harness: fewer failures and retries while an LLM calls tools.",
+  "version": "0.2.1",
+  "description": "Improves tool calls on DeepSeek Harness and prevents common errors and problems.",
   "icon": "./icon.svg",
   "type": "module",
   "license": "GPL-3.0-or-later",

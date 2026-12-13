@@ -2,7 +2,7 @@
 
 # DSH Tool Antifriction
 
-DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
+DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误与问题。
 
 ## 问题
 

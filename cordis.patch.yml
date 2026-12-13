@@ -1,4 +1,4 @@
-# Tool call reliability for DeepSeek Harness.
+# Improves tool calls on DeepSeek Harness and prevents common errors and problems.
 #
 # Every key is optional; the defaults live in lib/config.js and are documented
 # in README.md. The Settings page writes the same keys here, so a field changed

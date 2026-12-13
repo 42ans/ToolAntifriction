@@ -36,7 +36,7 @@ window.__ModuleLoader__.load({
       en: {
         nav: 'Tool antifriction',
         title: 'DSH Tool Antifriction',
-        intro: 'Reduces failures while a model calls tools. Every capability below is a switch and applies to the next tool call.',
+        intro: 'Improves tool calls and prevents common errors and problems. Every capability below is a switch and applies to the next tool call.',
         groups: {
           encoding: 'Text encoding',
           runtime: 'Runtime identity',
@@ -84,7 +84,7 @@ window.__ModuleLoader__.load({
       zh: {
         nav: '工具润滑剂',
         title: 'DSH 工具润滑剂',
-        intro: '减少模型调用工具时的失败。下面每一项都是一个开关，改动作用于下一次工具调用。',
+        intro: '优化工具调用，预防一些可能的常见错误与问题。下面每一项都是一个开关，改动作用于下一次工具调用。',
         groups: {
           encoding: '文本编码',
           runtime: '运行时身份',
