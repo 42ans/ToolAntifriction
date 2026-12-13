@@ -19,6 +19,9 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 | 版本 | 日期 | tag | 打包 | 完整性 |
 | --- | --- | --- | --- | --- |
 | 0.2.0 | 2026-12-13 | `v0.2.0` | 20 个文件，44.7 kB | `sha512-BwffizKPxSYcKjk9TLifPVQgWvQOx6RvUsyLbwkOs6S7DgD11NbyiH7FWTo+3xRJexMBteFrqclC/0ll95VXXA==` |
+| 0.2.1 | 2026-12-13 | `v0.2.1` | 20 个文件，44.7 kB | `sha512-d/qxUeUSps6bwev1RkyR68YnA/I/oWjlr5huLSdtF9l/qe0flWj/4V6k6yedXahdxiBc3RnPs1jk1fmkmF9izQ==` |
+
+0.2.1 只改描述与文案。`package.json` 与 `locale` 的中英文描述、设置页引言统一为「优化工具调用，预防一些可能的常见错误与问题」，没有行为变化。
 
 ## 尚未完成
 

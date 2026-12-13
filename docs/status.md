@@ -41,6 +41,8 @@
 
 0.2.0 是首个公开版本，npm 与 GitHub 同日发布，tag `v0.2.0` 指向发布所用的提交。发布步骤与校验记录在 [release.md](release.md)。
 
+0.2.1 更正描述与设置页文案，措辞统一为「优化工具调用，预防一些可能的常见错误与问题」，没有行为变化。
+
 发布前补齐的字段：`repository`、`homepage`、`bugs`、`author`，以及声明兼容范围的 `engines.dsh`。README 的文档链接改成 GitHub 绝对地址，`.gitignore` 加上 `*.tgz`，提交作者统一为工作坊的 noreply 地址，分支名改为 `main`。
 
 ## 未实测
