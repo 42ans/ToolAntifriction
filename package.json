@@ -2,15 +2,26 @@
   "name": "dsh-tool-antifriction",
   "version": "0.1.0",
   "description": "Tool call reliability for DeepSeek Harness: fewer failures and retries while an LLM calls tools.",
+  "icon": "./icon.svg",
   "type": "module",
   "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "bundle",
+    "tool-call",
+    "powershell",
+    "encoding"
+  ],
   "engines": {
     "node": ">=20"
   },
   "exports": {
     ".": "./index.js",
+    "./icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",

@@ -42,3 +42,4 @@ npm 包名：`dsh-tool-antifriction`
 - 2026-12-13：整理五类失败面与可介入挂点，见 docs/failure-analysis.md。
 - 2026-12-13：记录环境知识注入与渐进披露的设计，见 docs/shell-context.md；把取消问题拆成相位、来源、批次效应三层。
 - 2026-12-13：记录行为方案与开关设计，见 docs/behavior-plan.md；确认取消结果无法在插件层还原，内核修复与插件注解分两条路线。
+- 2026-12-13：五项能力实现并逐项实测，取消结果经 `tools/execute` 暂存在替换之前取回，见 docs/implementation.md。未实测项与下一步见 docs/status.md。

@@ -75,3 +75,7 @@ DeepSeek Harness 插件，处理模型调用工具时的失败与重试。
 ## 开发
 
 方案对比、未决问题与交接记录在 [docs/](docs/) 下，版本差异手册的维护方式见 [docs/handbook.md](docs/handbook.md)。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。

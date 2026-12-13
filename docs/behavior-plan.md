@@ -59,7 +59,8 @@
 取消的四条结论已按插件近似实现，内核修复仍待上游。
 
 - 结果保留走「转成失败调用、内容为原输出加取消说明」。调度层只替换成功的 accept 结果，因此 block 能存活；工具主体 deferred 的上下文由插件自己带回，避免 block 丢弃。
+- 上文「插件只能补注解，无法还原结果」的结论已修正一半。成功结果在替换之前经 `tools/execute` 可以取回，因此「调用已完成、取消随后到达」能保留输出，窗口与边界见 [implementation.md](implementation.md)。运行期间被中断的调用仍只有注解，输出由命令执行工具自身丢弃。
 - 来源与相位来自 `exec.signal.reason.kind` 与错误码，四类来源分别给出不同的后续动作建议。
-- 时间戳与相位判定只依赖 `ABORTED` 与 `ABORTED_BEFORE_DISPATCH` 两个错误码，不匹配文案。
+- 相位判定只依赖 `ABORTED` 与 `ABORTED_BEFORE_DISPATCH` 两个错误码，不匹配文案。
 
 开关落在插件行 `config` 下，未知键与错误类型在加载时抛错。设置页表单尚未实现，原因见 [implementation.md](implementation.md)。
