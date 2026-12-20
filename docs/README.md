@@ -9,7 +9,8 @@
 | [shell-context.md](shell-context.md) | 环境知识的两种触达方式、常驻事实清单、触发特征与风险 | 已实现为侦察、注入与诊断 |
 | [behavior-plan.md](behavior-plan.md) | 取消、来源标注、长任务后台化与开关的方案与代价 | 已实现，内核修复仍待上游 |
 | [implementation.md](implementation.md) | 文件地图与四个关键判断：工具清单来源、取消取回窗口、版本判定、用户目录拒绝 | 与代码同步维护 |
-| [hot-update.md](hot-update.md) | 宿主半与浏览器半的重载链路、源码监视配置、卸载清理与边界 | 随 DSH HMR 约定维护 |
+| [hot-update.md](hot-update.md) | 宿主半与浏览器半的重载链路、支持范围、卸载清理与边界 | 随 DSH HMR 约定维护 |
+| [limitations.md](limitations.md) | 已知限制，包括 `link:` 安装源码修改后无法立即自动重载 | 有新的通用能力时更新 |
 | [handbook.md](handbook.md) | 版本差异手册的字段、检测模式写法与新增条目流程 | 与 `data/handbook.js` 同步维护 |
 | [lessons.md](lessons.md) | 真实工具调用事故的经过、机制、防护范围与边界 | 与 `lib/home-guard.js` 同步维护 |
 | [status.md](status.md) | 六项能力的实测状态、未实测项与下一步 | 每轮收尾时更新 |

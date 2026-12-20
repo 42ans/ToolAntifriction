@@ -44,4 +44,4 @@ npm 包名：`dsh-tool-antifriction`
 - 2026-12-13：记录行为方案与开关设计，见 docs/behavior-plan.md；确认取消结果无法在插件层还原，内核修复与插件注解分两条路线。
 - 2026-12-13：五项能力实现并逐项实测，取消结果经 `tools/execute` 暂存在替换之前取回，见 docs/implementation.md。未实测项与下一步见 docs/status.md。
 - 2026-12-20：收录清理临时目录时 `$home` 赋值失败导致递归删除指向用户目录的事故，作为第一条经验写入 docs/lessons.md；防护实现为常驻规则与 `tools/pre-execute` 拒绝，见 docs/implementation.md。
-- 2026-12-20：补齐热更新说明与卸载回归测试，见 docs/hot-update.md。DSH Web profile 的 HMR 负责替换宿主模块与浏览器入口；本地链接源码需要 profile 的 `hmr` 条目使用 `file:` URL 作为监视根。无效的 `hmr.base` 会使条目停在卸载阶段，修正为 `file:` URL 并重启后恢复 `active`。源码保存自动重载宿主半、保存浏览器入口自动替换连接页面的入口均已实测。
+- 2026-12-20：补齐热更新说明、已知限制与卸载回归测试，见 docs/hot-update.md、docs/limitations.md。DSH Web profile 的 HMR 负责已安装插件包的模块替换与浏览器入口替换。通过 `link:` 安装的源码在修改后无法立即自动重载宿主半，不计为插件已支持能力；开发机的 profile 调整仅保留在本机，不进入仓库或发行物。发布前需验证从 npm 注册表更新新版本的完整流程。

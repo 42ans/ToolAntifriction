@@ -80,9 +80,9 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 
 从本地仓库目录安装时，先在仓库里执行 `npm install`，设置页依赖的 `@deepseek-ai/schemastery` 才能解析。
 
-启用 HMR 的 DSH Web profile 在运行期间更新、停用或启用插件，进程保持运行。插件被卸载时，宿主半的小节、查询工具与监听器由所属上下文撤销；重新加载后注册新实例，浏览器半的设置页随客户端 HMR 重新挂载。更新本身不需要重启 DSH。
+启用 HMR 的 DSH Web profile 在运行期间更新、停用或启用已安装的插件包，进程保持运行。插件被卸载时，宿主半的小节、查询工具与监听器由所属上下文撤销；重新加载后注册新实例，浏览器半的设置页随客户端 HMR 重新挂载。平台支持的更新范围见 [docs/hot-update.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/hot-update.md)。
 
-以 `link:` 安装的本地源码默认不在模块监视范围内。在 profile 的 `hmr` 条目配置源码目录的 `file:` URL 后，保存已被加载的源码会触发宿主半重载；保存 `client.js` 由客户端 HMR 的产物轮询直接替换。配置格式与边界见 [docs/hot-update.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/hot-update.md)。
+使用 `link:` 安装的源码在修改后无法立即自动重载宿主半。插件不监视源码目录，不携带开发机的 profile 配置，该限制记录在 [docs/limitations.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/limitations.md)。
 
 ## 验证
 

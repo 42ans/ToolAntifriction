@@ -6,13 +6,14 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 
 1. 升 `package.json` 的版本，同步 `package-lock.json`。
 2. 跑 `node --test` 与 `npm pack --dry-run`，核对文件清单与体积。
-3. 提交并推送到 `main`。
-4. `npm publish`。开启双重验证的账号会触发浏览器授权，确认后由 npm 返回一次性 token。
-5. 等 registry 落盘：`npm view dsh-tool-antifriction dist-tags.latest` 显示新版本为止。`dist.integrity` 与本地 `npm pack` 的输出逐字比对。受理返回的 `202` 只表示已接收。
-6. 从 registry 装回一次：`npm i --prefix <临时目录> dsh-tool-antifriction@<版本>`，确认入口可导入、`Config` 可解析、`locale` 文件可读。
-7. 打两个 tag：`v<版本>` 与 `dsh-tool-antifriction@<版本>`，都指向发布所用的提交，一起推送。
-8. `gh release create` 建 Release，附件是 npm 的打包产物，说明写在单独的说明文件里。
-9. 更新本文件与 `docs/status.md`。
+3. 核对 `git status`、待提交差异与发布文件，确认没有开发机的 profile 补丁、源码绝对路径、用户名、端口或临时文件。开发机配置只保留在本机用户目录，不进入仓库、tag、Release 或 npm 包。
+4. 提交并推送到 `main`。
+5. `npm publish`。开启双重验证的账号会触发浏览器授权，确认后由 npm 返回一次性 token。
+6. 等 registry 落盘：`npm view dsh-tool-antifriction dist-tags.latest` 显示新版本为止。`dist.integrity` 与本地 `npm pack` 的输出逐字比对。受理返回的 `202` 只表示已接收。
+7. 从 registry 装回一次：`npm i --prefix <临时目录> dsh-tool-antifriction@<版本>`，确认入口可导入、`Config` 可解析、`locale` 文件可读。
+8. 打两个 tag：`v<版本>` 与 `dsh-tool-antifriction@<版本>`，都指向发布所用的提交，一起推送。
+9. `gh release create` 建 Release，附件是 npm 的打包产物，说明写在单独的说明文件里。
+10. 更新本文件与 `docs/status.md`。
 
 ## 已发布版本
 
@@ -25,7 +26,7 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 
 ## 待发布
 
-0.3.0 新增第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)；同时补齐宿主卸载回归测试与 [hot-update.md](hot-update.md) 的热更新说明。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
+0.3.0 新增第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)；同时补齐宿主卸载回归测试、[hot-update.md](hot-update.md) 的热更新范围与 [limitations.md](limitations.md) 的已知限制。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
 
 ## 尚未完成
 
