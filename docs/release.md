@@ -25,7 +25,7 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 
 ## 待发布
 
-0.3.0 新增第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
+0.3.0 新增第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)；同时补齐宿主卸载回归测试与 [hot-update.md](hot-update.md) 的热更新说明。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
 
 ## 尚未完成
 

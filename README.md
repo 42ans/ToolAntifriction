@@ -80,11 +80,13 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 
 从本地仓库目录安装时，先在仓库里执行 `npm install`，设置页依赖的 `@deepseek-ai/schemastery` 才能解析。
 
-改动插件代码后需要停用再启用该行，模块才会重新加载。
+启用 HMR 的 DSH Web profile 在运行期间更新、停用或启用插件，进程保持运行。插件被卸载时，宿主半的小节、查询工具与监听器由所属上下文撤销；重新加载后注册新实例，浏览器半的设置页随客户端 HMR 重新挂载。更新本身不需要重启 DSH。
+
+以 `link:` 安装的本地源码默认不在模块监视范围内。在 profile 的 `hmr` 条目配置源码目录的 `file:` URL 后，保存已被加载的源码会触发宿主半重载；保存 `client.js` 由客户端 HMR 的产物轮询直接替换。配置格式与边界见 [docs/hot-update.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/hot-update.md)。
 
 ## 验证
 
-`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源、用户目录保护与 `apply` 装配共 86 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
+`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源、用户目录保护、`apply` 装配与卸载清理共 87 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
 
 ## 开发
 
