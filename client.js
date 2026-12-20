@@ -1,7 +1,7 @@
 /**
  * Browser half of the antifriction bundle: one Settings page.
  *
- * The page owns the five capability switches. It reads the plugin row's values
+ * The page owns the capability switches. It reads the plugin row's values
  * through the Host settings document and writes them back one field at a time,
  * carrying the revision it read. Every Host field is volatile, so a write
  * reaches the running plugin without a reload.
@@ -30,6 +30,7 @@ window.__ModuleLoader__.load({
       { id: 'handbook', fields: ['versionDiagnosis'] },
       { id: 'cancel', fields: ['cancelPreserveResult', 'cancelExplainCause'] },
       { id: 'background', fields: ['backgroundLongTasks'] },
+      { id: 'safety', fields: ['homeDirectoryGuard'] },
     ]
 
     const COPY = {
@@ -43,6 +44,7 @@ window.__ModuleLoader__.load({
           handbook: 'Version differences',
           cancel: 'Cancellation',
           background: 'Long calls',
+          safety: 'Destructive commands',
         },
         fields: {
           encodingFacts: {
@@ -73,6 +75,10 @@ window.__ModuleLoader__.load({
             label: 'Require background runs for long calls',
             hint: 'Tells the model to put a long command in a background job and to stop blocking on jobs and subagents.',
           },
+          homeDirectoryGuard: {
+            label: 'Guard the PowerShell home directory',
+            hint: 'Rejects a PowerShell command that assigns to `$HOME` or deletes the user profile or its contents before any statement runs, and explains the failed assignment and a safe cleanup target.',
+          },
         },
         loading: 'Reading the current configuration.',
         failed: 'The configuration could not be read.',
@@ -91,6 +97,7 @@ window.__ModuleLoader__.load({
           handbook: '版本差异',
           cancel: '取消',
           background: '长任务',
+          safety: '破坏性操作',
         },
         fields: {
           encodingFacts: {
@@ -120,6 +127,10 @@ window.__ModuleLoader__.load({
           backgroundLongTasks: {
             label: '长任务转入后台',
             hint: '要求模型把预计超时的命令放进后台任务，不再同步等待任务与子代理。',
+          },
+          homeDirectoryGuard: {
+            label: '守护 PowerShell 用户目录',
+            hint: '在 PowerShell 命令执行前，拒绝给 `$HOME` 赋值或以用户目录及其内容为目标的删除，并说明赋值失败的原因与可替代的清理目标。',
           },
         },
         loading: '正在读取当前配置。',

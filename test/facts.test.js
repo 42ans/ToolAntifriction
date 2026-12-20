@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { DEFAULT_CONFIG } from '../lib/config.js'
 import { describeCancellation } from '../lib/cancel.js'
-import { encodingSectionText, longCallSectionText, runtimeFactsText } from '../lib/facts.js'
+import { encodingSectionText, homeGuardSectionText, longCallSectionText, runtimeFactsText } from '../lib/facts.js'
 
 /** A tool registry stand-in exposing the given tool names and parameters. */
 function fakeCtx(tools) {
@@ -143,4 +143,26 @@ test('every cancellation source is named', () => {
   assert.match(describeCancellation({ reason: { kind: 'hook', reason: 'policy' } }).text, /policy/)
   assert.match(describeCancellation({ reason: new Error('boom') }).text, /boom/)
   assert.equal(describeCancellation(undefined).kind, 'unknown')
+})
+
+test('the home-directory section appears only when pwsh is visible', () => {
+  const text = homeGuardSectionText(fakeCtx({ pwsh: ['command', 'timeout', 'run_in_background'] }), undefined)
+  assert.match(text, /\$HOME` is a read-only automatic variable/)
+  assert.match(text, /\$home` is the same variable/)
+  assert.match(text, /non-terminating error/)
+  assert.match(text, /\$tempDir/)
+  assert.match(text, /rejected before execution/)
+  assert.doesNotMatch(text, /\byou\b|\byour\b/i)
+  assert.doesNotMatch(text, /[()]/)
+
+  assert.equal(homeGuardSectionText(fakeCtx({ bash: ['command'] }), undefined), '')
+  assert.equal(homeGuardSectionText(fakeCtx({}), undefined), '')
+})
+
+test('the home-directory section reads the assembly admission like the other sections', () => {
+  const admission = new Map([
+    ['pwsh', { name: 'pwsh', parameters: { type: 'object', properties: {} } }],
+  ])
+  const context = { scope: {}, toolSet: { view: () => admission } }
+  assert.match(homeGuardSectionText(fakeCtx({}), context), /read-only automatic variable/)
 })

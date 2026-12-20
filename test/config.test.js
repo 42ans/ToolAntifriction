@@ -6,6 +6,7 @@ import { DEFAULT_CONFIG, normalizeConfig } from '../lib/config.js'
 test('an absent config yields every default', () => {
   assert.deepEqual(normalizeConfig(undefined), DEFAULT_CONFIG)
   assert.deepEqual(normalizeConfig({}), DEFAULT_CONFIG)
+  assert.equal(DEFAULT_CONFIG.homeDirectoryGuard, true)
 })
 
 test('a provided key overrides only itself', () => {

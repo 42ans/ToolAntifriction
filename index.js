@@ -1,7 +1,7 @@
 /**
  * Host half of the antifriction bundle.
  *
- * Five capabilities, each behind its own switch:
+ * Six capabilities, each behind its own switch:
  *
  * 1. The file-tool encoding contract is stated once, so a model stops guessing
  *    which encoder a `read` or `edit` used.
@@ -14,20 +14,24 @@
  * 5. Long calls are required to run in the background, and waiting on a job or
  *    a subagent is discouraged, because a blocked turn is the turn that gets
  *    cancelled.
+ * 6. A PowerShell command that assigns to `$HOME` or removes the user profile
+ *    is rejected before it runs, and the reason is resident for every pwsh
+ *    command, because the assignment fails without stopping the command.
  *
  * Every switch is volatile, so the Settings page can change one while the
  * session runs: the contributions stay registered and read the current value
  * when they render, instead of deciding once in `apply`.
  *
- * Nothing here registers a service. The contributions are two prompt sections,
- * one prompt context, one query tool, and decisions on `tools/execute` and
- * `tools/post-execute`.
+ * Nothing here registers a service. The contributions are three prompt
+ * sections, one prompt context, one query tool, and decisions on
+ * `tools/pre-execute`, `tools/execute`, and `tools/post-execute`.
  */
 
 import { attachCancelPolicy } from './lib/cancel.js'
 import { Config, normalizeConfig, readConfig } from './lib/config.js'
 import { attachVersionDiagnosis } from './lib/diagnose.js'
-import { encodingSectionText, longCallSectionText, runtimeFactsText } from './lib/facts.js'
+import { encodingSectionText, homeGuardSectionText, longCallSectionText, runtimeFactsText } from './lib/facts.js'
+import { attachHomeGuard } from './lib/home-guard.js'
 import { createProber } from './lib/probe.js'
 import { registerRuntimeFactsTool } from './lib/tool.js'
 
@@ -44,6 +48,9 @@ const ENCODING_ORDER = 1100
 
 /** Section order: immediately after the encoding contract. */
 const LONG_CALL_ORDER = 1110
+
+/** Section order: immediately after the long-call rule. */
+const HOME_GUARD_ORDER = 1120
 
 /** Context order: after the delegation context, before the harness source. */
 const RUNTIME_CONTEXT_ORDER = 130
@@ -79,6 +86,13 @@ export function apply(ctx, rawConfig) {
     interpolate: false,
   })
 
+  ctx.systemPrompt.section({
+    name: 'antifriction:home-guard',
+    order: HOME_GUARD_ORDER,
+    text: context => (current().homeDirectoryGuard === true ? homeGuardSectionText(ctx, context) : ''),
+    interpolate: false,
+  })
+
   ctx.systemPrompt.context({
     name: 'antifriction:runtime',
     order: RUNTIME_CONTEXT_ORDER,
@@ -88,4 +102,5 @@ export function apply(ctx, rawConfig) {
 
   attachVersionDiagnosis(ctx, current, prober)
   attachCancelPolicy(ctx, current)
+  attachHomeGuard(ctx, current)
 }

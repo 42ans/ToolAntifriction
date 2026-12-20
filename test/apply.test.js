@@ -83,12 +83,12 @@ const SHELL = {
   job_list: [],
 }
 
-test('the default config contributes two sections, one context, and three listeners', () => {
+test('the default config contributes three sections, one context, and four listeners', () => {
   const { ctx, sections, contexts, listeners } = pluginCtx({ ...FILESYSTEM, ...SHELL })
   apply(ctx, undefined)
-  assert.deepEqual(sections.map(section => section.name), ['antifriction:encoding', 'antifriction:long-calls'])
+  assert.deepEqual(sections.map(section => section.name), ['antifriction:encoding', 'antifriction:long-calls', 'antifriction:home-guard'])
   assert.deepEqual(contexts.map(context => context.name), ['antifriction:runtime'])
-  assert.deepEqual(listeners.map(entry => entry.name), ['tools/post-execute', 'tools/execute', 'tools/post-execute'])
+  assert.deepEqual(listeners.map(entry => entry.name), ['tools/post-execute', 'tools/execute', 'tools/post-execute', 'tools/pre-execute'])
 })
 
 test('the sections are evaluated lazily and carry text', () => {
@@ -118,8 +118,9 @@ test('every switch off leaves the contributions registered but silent', async ()
     cancelExplainCause: false,
     cancelPreserveResult: false,
     probeRuntimes: false,
+    homeDirectoryGuard: false,
   })
-  assert.equal(sections.length, 2)
+  assert.equal(sections.length, 3)
   for (const section of sections) assert.equal(section.text(), '')
   assert.equal(contexts.length, 1)
   assert.equal(contexts[0].text(), '')

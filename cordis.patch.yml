@@ -17,4 +17,5 @@
       # cancelExplainCause: true
       # backgroundLongTasks: true
       # backgroundThresholdMs: 120000
+      # homeDirectoryGuard: true
       # maxFactChars: 2400

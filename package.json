@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-antifriction",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Improves tool calls on DeepSeek Harness and prevents common errors and problems.",
   "icon": "./icon.svg",
   "type": "module",

@@ -23,6 +23,10 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 
 0.2.1 只改描述与文案。`package.json` 与 `locale` 的中英文描述、设置页引言统一为「优化工具调用，预防一些可能的常见错误与问题」，没有行为变化。
 
+## 待发布
+
+0.3.0 新增第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
+
 ## 尚未完成
 
 DSH 插件市场按静态索引收录，条目要求仓库创建满一天。索引 JSON 与索引地址放在发布之后单独处理。
