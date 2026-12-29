@@ -184,7 +184,7 @@ test('the module loads under its package name and registers one page', () => {
     assert.equal(name, 'react')
     return react
   })
-  assert.deepEqual(plugin.inject, ['slots', 'locale', 'remote', 'remote.settings'])
+  assert.deepEqual(plugin.inject, ['slots', 'locale', 'remote', 'remote:settings'])
 
   resetRuntime()
   const { ctx, registered } = pluginContext()

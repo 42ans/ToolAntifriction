@@ -8,21 +8,24 @@ import { encodingSectionText, homeGuardSectionText, longCallSectionText, runtime
 /** A tool registry stand-in exposing the given tool names and parameters. */
 function fakeCtx(tools) {
   const registry = new Map(Object.entries(tools))
+  const definition = name => {
+    const parameters = registry.get(name)
+    if (parameters === undefined) return undefined
+    return {
+      name,
+      parameters: {
+        type: 'object',
+        properties: Object.fromEntries(parameters.map(key => [key, { type: 'string' }])),
+      },
+    }
+  }
   return {
     tools: {
       get(name) {
-        const parameters = registry.get(name)
-        if (parameters === undefined) return undefined
-        return {
-          name,
-          parameters: {
-            type: 'object',
-            properties: Object.fromEntries(parameters.map(key => [key, { type: 'string' }])),
-          },
-        }
+        return definition(name)
       },
-      definitions() {
-        return [...registry.keys()].map(name => this.get(name))
+      getAll() {
+        return [...registry.keys()].map(definition)
       },
     },
   }
@@ -105,14 +108,44 @@ test('the encoding section names only the tools that are mounted', () => {
   assert.doesNotMatch(withoutEdit, /old_string/)
 })
 
-test('the assembly admission is read before the scoped fallback', () => {
-  const admission = new Map([
-    ['read', { name: 'read', parameters: { type: 'object', properties: {} } }],
-  ])
-  const context = { scope: {}, toolSet: { view: () => admission } }
+test('the step declarations are read before the scoped lookup', () => {
+  const agent = {}
+  const declarations = [
+    { name: 'read', parameters: { type: 'object', properties: {} } },
+  ]
+  const context = { scope: agent, toolStep: { agent, declarations } }
   const text = encodingSectionText(fakeCtx({ edit: [] }), context)
   assert.match(text, /`read` use UTF-8 only/)
   assert.doesNotMatch(text, /`edit` matches/)
+})
+
+test('the scoped lookup is used when no step declarations exist', () => {
+  const scope = {}
+  const ctx = fakeCtx({ read: [], edit: [] })
+  const original = ctx.tools.getAll
+  const seen = []
+  ctx.tools.getAll = given => {
+    seen.push(given)
+    return original(given)
+  }
+  const text = encodingSectionText(ctx, { scope })
+  assert.match(text, /`edit` matches/)
+  assert.deepEqual(seen, [scope])
+})
+
+test('a step declared for another agent does not stand in for the scope', () => {
+  const agent = {}
+  const other = {}
+  const context = {
+    scope: agent,
+    toolStep: {
+      agent: other,
+      declarations: [{ name: 'read', parameters: { type: 'object', properties: {} } }],
+    },
+  }
+  const text = encodingSectionText(fakeCtx({ edit: [] }), context)
+  assert.doesNotMatch(text, /`read` use UTF-8 only/)
+  assert.match(text, /`edit` matches/)
 })
 
 test('the encoding section is empty when no filesystem tool exists', () => {
@@ -159,10 +192,11 @@ test('the home-directory section appears only when pwsh is visible', () => {
   assert.equal(homeGuardSectionText(fakeCtx({}), undefined), '')
 })
 
-test('the home-directory section reads the assembly admission like the other sections', () => {
-  const admission = new Map([
-    ['pwsh', { name: 'pwsh', parameters: { type: 'object', properties: {} } }],
-  ])
-  const context = { scope: {}, toolSet: { view: () => admission } }
+test('the home-directory section reads the step declarations like the other sections', () => {
+  const agent = {}
+  const declarations = [
+    { name: 'pwsh', parameters: { type: 'object', properties: {} } },
+  ]
+  const context = { scope: agent, toolStep: { agent, declarations } }
   assert.match(homeGuardSectionText(fakeCtx({}), context), /read-only automatic variable/)
 })

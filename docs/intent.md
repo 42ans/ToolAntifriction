@@ -45,3 +45,4 @@ npm 包名：`dsh-tool-antifriction`
 - 2026-12-13：五项能力实现并逐项实测，取消结果经 `tools/execute` 暂存在替换之前取回，见 docs/implementation.md。未实测项与下一步见 docs/status.md。
 - 2026-12-20：收录清理临时目录时 `$home` 赋值失败导致递归删除指向用户目录的事故，作为第一条经验写入 docs/lessons.md；防护实现为常驻规则与 `tools/pre-execute` 拒绝，见 docs/implementation.md。
 - 2026-12-20：补齐热更新说明、已知限制与卸载回归测试，见 docs/hot-update.md、docs/limitations.md。DSH Web profile 的 HMR 负责已安装插件包的模块替换与浏览器入口替换。通过 `link:` 安装的源码在修改后无法立即自动重载宿主半，不计为插件已支持能力；开发机的 profile 调整仅保留在本机，不进入仓库或发行物。发布前需验证从 npm 注册表更新新版本的完整流程。
+- 2026-12-29：适配 DSH 0.4。`engines.dsh` 更新为 DSH 0.4 系列的兼容范围，`schemastery` 升到 `~3.21.0`；设置页关联服务键改为 `remote:settings`，周期探测在注入 `std:timer` 的子上下文中使用 `ctx.interval`；工具清单改从 `context.toolStep.declarations` 读取，缺席时按作用域调用 `ctx.tools.getAll(context.scope)`。版本号升到 0.4.0，尚未发布。

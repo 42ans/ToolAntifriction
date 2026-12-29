@@ -8,7 +8,7 @@
 | [`client.js`](../client.js) | 浏览器半：Settings 里的一页与导航图标，直接读写插件行的配置 |
 | [`lib/config.js`](../lib/config.js) | `Config` 模式、默认值、按需读取与校验，未知键在加载时抛错 |
 | [`lib/probe.js`](../lib/probe.js) | 通过 `ctx.shell` 运行探测命令，按方言依次尝试，缓存快照并定期刷新 |
-| [`lib/facts.js`](../lib/facts.js) | 四处模型可见文本的渲染，工具清单取自当次组装的准入集合 |
+| [`lib/facts.js`](../lib/facts.js) | 四处模型可见文本的渲染，工具清单取自模型步骤的声明集合，缺省时按作用域查询 |
 | [`lib/home-guard.js`](../lib/home-guard.js) | PowerShell 源码的保守词法检查、拒绝规则与 `tools/pre-execute` 监听器 |
 | [`lib/diagnose.js`](../lib/diagnose.js) | 失败判定与手册匹配，命中且版本不足时给出改写 |
 | [`lib/cancel.js`](../lib/cancel.js) | 调用完成时暂存结果，取消到达时取回并标注来源 |
@@ -21,11 +21,11 @@
 
 ## 四个关键判断
 
-### 工具清单不能在插件上下文里读
+### 工具清单要按当前步骤或作用域取
 
 插件的 `apply` 跑在装载器的全局上下文，工具注册在 agent 作用域。全局上下文里 `ctx.tools.get('pwsh')` 返回 `undefined`，据此判断会得到「没有任何工具」的结论。
 
-工具清单改从组装上下文取：`assembleContextFor` 把 agent 同时放进 `agent` 与 `scope`，当次准入集合在 `context.toolSet`。调用 `toolSet.view(context.scope)` 得到本步真正可见的工具；`view` 在 scope 不是该 agent 时返回空表，因此 scope 必须原样传回。
+DSH 0.4 在组装上下文中提供模型步骤的声明集合。`assembleContextFor` 把 agent 同时放进 `agent` 与 `scope`，当次步骤把工具声明放在 `context.toolStep`。`toolStep.agent` 与 `context.scope` 相同时，取 `toolStep.declarations` 得到本步真正可见的工具。没有步骤声明时，例如检查性组装，改用 `ctx.tools.getAll(context.scope)` 读取该作用域的条目。旧版的 `context.toolSet` 与 `ctx.tools.definitions()` 已不在当前运行时中。
 
 探测不依赖工具名：直接对 `ctx.shell` 依次尝试 PowerShell 与 bash 两种方言，能打印标记的那条即当前运行时。常驻 PTY 组合不挂 `ctx.shell`，此时如实报告未知。
 
@@ -87,13 +87,13 @@ block 会丢弃工具主体 deferred 的上下文，插件需要把 `result.addi
 
 进程不重启时，插件更新走 DSH Web profile 自带的 `@deepseek-ai/dsh-hmr`。package 文件变化、插件启停或 profile 补丁变化触发重新组合，运行时移出已变化的模块，停止旧插件条目并导入新文件。浏览器半由 `@deepseek-ai/dsh-client-hmr` 轮询 `client.js` 的元数据，重建帧到达后替换模块并重新挂载设置页，不需要页面刷新。
 
-插件代码按可卸载编写。宿主半的提示词小节、运行时上下文、查询工具、四个监听器与 `Config` 都通过所属上下文持有；探测器的周期任务由 `ctx.interval` 绑定当前 fiber，卸载时清除。浏览器半的设置页与导航图标通过 `ctx.slots.inject` 注册，随插件释放。快照、去重表与暂存结果只存在于实例闭包中，新实例从空状态启动。`test/reload.test.js` 用返回注销函数的上下文模拟卸载与再次装载，核对每类注册先归零后恢复为一份。
+插件代码按可卸载编写。宿主半的提示词小节、运行时上下文、查询工具、四个监听器与 `Config` 都通过所属上下文持有；探测器的周期任务在注入 `std:timer` 的子上下文中由 `ctx.interval` 绑定，随所属插件卸载而清除。浏览器半的设置页与导航图标通过 `ctx.slots.inject` 注册，随插件释放。快照、去重表与暂存结果只存在于实例闭包中，新实例从空状态启动。`test/reload.test.js` 用返回注销函数的上下文模拟卸载与再次装载，核对每类注册先归零后恢复为一份。
 
 插件以链接源码安装时无法在保存后立即自动重载宿主半。DSH 只在 profile 重新组合时比较链接目标下的已加载模块，保存源码本身不产生这次重新组合。浏览器入口可能先被客户端 HMR 单独替换，形成两侧版本不一致。完整限制见 [limitations.md](limitations.md)。各环境的 profile 监视设置由本机维护，不属于仓库或发行物。
 
 ## 验证
 
-单元测试 `node --test` 共 87 项，覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源与相位、用户目录保护的判定与门禁、工具查询、装配、卸载清理与设置页组件，全部通过。
+单元测试 `node --test` 共 90 项，覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源与相位、用户目录保护的判定与门禁、工具查询、装配、步骤声明与作用域回退、卸载清理与设置页组件，全部通过。
 
 手册中 PowerShell 条目引用的报错文本，是在 Windows PowerShell 5.1 上实际运行对应命令后捕获的 stderr，写入 `test/handbook.test.js` 作为回归输入。
 
@@ -102,6 +102,7 @@ block 会丢弃工具主体 deferred 的上下文，插件需要把 `result.addi
 - 探测得到 `pwsh` 背后的运行时版本与版本代次，运行时上下文出现在会话提示中。
 - 文件编码小节与长任务小节出现在会话提示中。
 - `runtime_facts` 已注册并可调用。
+- 在 DSH 0.4 上重新组合后，运行时上下文、编码、长任务与用户目录保护小节出现在会话提示中，`runtime_facts` 工具出现在工具清单中。
 - 用需要 PowerShell 7 的语法触发真实失败，诊断消息在失败结果之后进入会话，写明所需版本、本次版本与改写命令。
 - 普通命令在 `tools/execute` 监听挂载后照常成功，监听不改写结果。
 - 运行期间取消一次：工具返回 `Error: tool call aborted`，插件写明「命令运行期间取消」与「用户停止本轮」，并给出等待而非立即重试的建议。

@@ -343,7 +343,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.settings'],
+      inject: ['slots', 'locale', 'remote', 'remote:settings'],
       apply(ctx) {
         const Page = createPage(ctx)
         ctx.slots.inject('settings.section', () => ctx.slots.register({

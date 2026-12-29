@@ -78,6 +78,8 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 
 安装入口在 Plugins 页面的添加插件操作，目标填包名 `dsh-tool-antifriction`。在 profile 目录执行 `dsh plugin --profile <profile> add dsh-tool-antifriction` 得到同样的结果。
 
+兼容范围由 `package.json` 的 `engines.dsh` 声明，覆盖 DSH 0.4 系列。
+
 从本地仓库目录安装时，先在仓库里执行 `npm install`，设置页依赖的 `@deepseek-ai/schemastery` 才能解析。
 
 启用 HMR 的 DSH Web profile 在运行期间更新、停用或启用已安装的插件包，进程保持运行。插件被卸载时，宿主半的小节、查询工具与监听器由所属上下文撤销；重新加载后注册新实例，浏览器半的设置页随客户端 HMR 重新挂载。平台支持的更新范围见 [docs/hot-update.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/hot-update.md)。
@@ -86,7 +88,7 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 
 ## 验证
 
-`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源、用户目录保护、`apply` 装配与卸载清理共 87 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
+`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源、用户目录保护、`apply` 装配与卸载清理共 90 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
 
 ## 开发
 

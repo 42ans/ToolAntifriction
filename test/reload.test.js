@@ -28,7 +28,7 @@ function disposableContext() {
       register(definition) {
         return own(owned.tools, definition)
       },
-      definitions() {
+      getAll() {
         return []
       },
     },
@@ -45,6 +45,10 @@ function disposableContext() {
     },
     get() {
       return undefined
+    },
+    inject(deps, callback) {
+      if (deps.includes('std:timer')) callback(this)
+      return Promise.resolve()
     },
     interval(callback, delay) {
       return own(owned.intervals, { callback, delay })

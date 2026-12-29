@@ -21,7 +21,7 @@ function tools(map, registered) {
       registered.push(definition)
       return () => {}
     },
-    definitions() {
+    getAll() {
       return Object.keys(map).map(name => this.get(name))
     },
   }
@@ -36,11 +36,13 @@ function pluginCtx(map) {
   const contexts = []
   const listeners = []
   const registered = []
+  const injections = []
   return {
     sections,
     contexts,
     listeners,
     registered,
+    injections,
     ctx: {
       tools: tools(map, registered),
       systemPrompt: {
@@ -59,6 +61,11 @@ function pluginCtx(map) {
       },
       get() {
         return undefined
+      },
+      inject(deps, callback) {
+        injections.push(deps)
+        if (deps.includes('std:timer')) callback(this)
+        return Promise.resolve()
       },
       interval() {
         return () => {}
@@ -106,6 +113,12 @@ test('the runtime context is empty until a probe settles', () => {
   const { ctx, contexts } = pluginCtx({ ...FILESYSTEM, ...SHELL })
   apply(ctx, undefined)
   assert.equal(contexts[0].text(), '')
+})
+
+test('the probe injects std:timer instead of reading the timer from the old root key', () => {
+  const { ctx, injections } = pluginCtx({ ...FILESYSTEM, ...SHELL })
+  apply(ctx, undefined)
+  assert.deepEqual(injections, [['std:timer']])
 })
 
 test('every switch off leaves the contributions registered but silent', async () => {

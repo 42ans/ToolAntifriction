@@ -26,7 +26,7 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 
 ## 待发布
 
-0.3.0 新增第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)；同时补齐宿主卸载回归测试、[hot-update.md](hot-update.md) 的热更新范围与 [limitations.md](limitations.md) 的已知限制。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
+0.4.0 适配 DSH 0.4：`engines.dsh` 改为 DSH 0.4 系列的兼容范围，`schemastery` 跟到 `~3.21.0`，浏览器半的关联服务键改为 `remote:settings`，周期探测改用注入的 `std:timer`，工具清单改从 `context.toolStep.declarations` 读取并以 `ctx.tools.getAll(context.scope)` 作为回退。它同时包含原 0.3.0 的第六项能力与设置页开关，对应第一条经验 `powershell-home-readonly`，见 [lessons.md](lessons.md)；以及宿主卸载回归测试、[hot-update.md](hot-update.md) 的热更新范围与 [limitations.md](limitations.md) 的已知限制。版本号已在 `package.json` 与 `package-lock.json` 中升好，发布流程尚未执行，上表不收录未发布版本。
 
 ## 尚未完成
 
