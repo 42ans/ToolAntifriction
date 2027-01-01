@@ -118,7 +118,7 @@ test('the runtime context is empty until a probe settles', () => {
 test('the probe injects std:timer instead of reading the timer from the old root key', () => {
   const { ctx, injections } = pluginCtx({ ...FILESYSTEM, ...SHELL })
   apply(ctx, undefined)
-  assert.deepEqual(injections, [['std:timer']])
+  assert.deepEqual(injections, [['std:timer'], ['pluginInventory', 'pluginPackages']])
 })
 
 test('every switch off leaves the contributions registered but silent', async () => {

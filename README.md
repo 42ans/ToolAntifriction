@@ -37,7 +37,7 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 
 调度层在取消到达时把已完成的成功结果替换成 aborted，替换丢弃该次调用的输出。插件在工具主体外层暂存成功结果，替换之后的阶段再取回，附一行取消说明。
 
-暂存只覆盖「调用已完成、取消随后到达」这一段窗口，也就是调度层做替换的那一段。命令运行期间被中断时，工具自身丢弃已收集的输出，插件拿到的是 aborted 错误结果，此时能标注来源与相位，输出无从取回。
+暂存只覆盖「调用已完成、取消随后到达」这一段窗口。命令运行期间被中断时，工具自身丢弃已收集的输出，插件拿到的是 aborted 错误结果，此时能标注来源与相位，输出无从取回。
 
 取消来源标明为：用户停止、父代理中断、运行时卸载、钩子取消。相位区分为命令开始前、运行期间、调用完成之后。
 
@@ -53,14 +53,38 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 
 清理用户目录下的具体子目录、清理独立变量指向的临时目录、读取 `$HOME` 以及 `-WhatIf` 预览不受影响。命令检查只依据文本，不替代文件系统沙箱与备份。经过、机制与边界见 [docs/lessons.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/lessons.md)。
 
+### 插件清单缓存
+
+DSH 的清单投影会逐条读取装载器条目与预设行的本地化元数据，解析语言文件与图标，跨清单调用没有复用。元数据扫描同步占用宿主事件循环，页面启动时的多次清单请求会使其他请求一起等待。
+
+插件在宿主侧缓存元数据读取结果，按条目分批预热，每读取一项让出一次事件循环。清单内容与状态仍由 DSH 原生投影生成。配置组合变化时缓存失效并重新预热，插件卸载时恢复服务原方法。
+
+缓存尚未预热时，首次清单请求仍需等待全部元数据就绪，响应时间不会降到毫秒级。改善的是其他请求的首字节等待。关闭 `pluginInventoryCache` 后恢复原生调用路径。
+
+## 安装
+
+插件要求 DSH 0.4 系列。安装入口在 Plugins 页面的添加插件操作，目标填包名 `dsh-tool-antifriction`。在 profile 目录执行 `dsh plugin --profile <profile> add dsh-tool-antifriction` 得到同样的结果。
+
+从本地仓库目录安装时，先在仓库里执行 `npm install`，设置页依赖的 `@deepseek-ai/schemastery` 才能解析。
+
+## 更新
+
+已安装 0.2.1 的 profile 需要先更新 DSH 核心。0.2.1 仅声明兼容 DSH 0.2 系列，0.4.0 声明兼容 DSH 0.4 系列。DSH 核心按所用发行渠道更新到 0.4 系列；npm CLI 通过 `npx @deepseek-ai/dsh@latest` 启动新版本，桌面应用随应用更新。
+
+核心更新后，旧插件在启动时会被标记为不兼容并跳过，profile 保留插件依赖、启用选择与设置。插件更新入口在 Plugins 页面，更新到 0.4.0 后插件重新激活。0.3.0 没有单独发布，其功能并入 0.4.0。更新保留 profile 补丁中的插件行与已有设置，新增开关按默认值开启。完整变更见 [CHANGELOG.md](https://github.com/42ans/ToolAntifriction/blob/main/CHANGELOG.md)。
+
+启用 HMR 的 DSH Web profile 在运行期间完成模块替换，进程保持运行；未启用 HMR 的 profile 在下次启动时加载新版本。平台支持的更新范围见 [docs/hot-update.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/hot-update.md)。
+
+使用 `link:` 安装的源码在修改后无法立即自动重载宿主半。插件不监视源码目录，不携带 profile 配置，该限制记录在 [docs/limitations.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/limitations.md)。
+
 ## 开关
 
-设置页在 Settings 的侧栏里，六个能力各有开关，改动作用于下一次工具调用。同样的值也可以写在插件行的 `config` 下，全部可选。
+设置页在 Settings 的侧栏里，九个布尔开关分属七组，改动作用于下一次使用。同样的值也可以写在插件行的 `config` 下，全部可选。
 
 | 键 | 默认 | 作用 |
 | --- | --- | --- |
 | `encodingFacts` | `true` | 注入文件工具的编码契约 |
-| `probeRuntimes` | `true` | 侦察运行时并注册 `runtime_facts` |
+| `probeRuntimes` | `true` | 侦察运行时并刷新快照 |
 | `probeTimeoutMs` | `15000` | 单次探测的超时 |
 | `probeRefreshMs` | `900000` | 探测结果的保持时长，`0` 表示每次加载只探测一次 |
 | `versionFactsInPrompt` | `true` | 把运行时快照注入上下文 |
@@ -70,29 +94,18 @@ DeepSeek Harness 插件，优化工具调用，预防一些可能的常见错误
 | `backgroundLongTasks` | `true` | 注入长任务后台化规则 |
 | `backgroundThresholdMs` | `120000` | 判定为长任务的时长阈值 |
 | `homeDirectoryGuard` | `true` | 拦截给 `$HOME` 的赋值与对用户目录的删除 |
+| `pluginInventoryCache` | `true` | 缓存插件清单元数据并分批读取，降低打开 Web 界面时的宿主阻塞 |
 | `maxFactChars` | `2400` | 运行时快照的字符上限 |
 
 未知键与错误类型在加载时抛错，不做静默回退。数值型字段通过插件行配置设置。
 
-## 安装
-
-安装入口在 Plugins 页面的添加插件操作，目标填包名 `dsh-tool-antifriction`。在 profile 目录执行 `dsh plugin --profile <profile> add dsh-tool-antifriction` 得到同样的结果。
-
-兼容范围由 `package.json` 的 `engines.dsh` 声明，覆盖 DSH 0.4 系列。
-
-从本地仓库目录安装时，先在仓库里执行 `npm install`，设置页依赖的 `@deepseek-ai/schemastery` 才能解析。
-
-启用 HMR 的 DSH Web profile 在运行期间更新、停用或启用已安装的插件包，进程保持运行。插件被卸载时，宿主半的小节、查询工具与监听器由所属上下文撤销；重新加载后注册新实例，浏览器半的设置页随客户端 HMR 重新挂载。平台支持的更新范围见 [docs/hot-update.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/hot-update.md)。
-
-使用 `link:` 安装的源码在修改后无法立即自动重载宿主半。插件不监视源码目录，不携带开发机的 profile 配置，该限制记录在 [docs/limitations.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/limitations.md)。
-
 ## 验证
 
-`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源、用户目录保护、`apply` 装配与卸载清理共 90 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
+`node --test` 覆盖配置校验、手册匹配、文本渲染、失败判定、取消来源、用户目录保护、插件清单缓存、包元数据、`apply` 装配与卸载清理共 99 项，全部通过。手册中的 PowerShell 触发文本来自在各代运行时上实际运行对应命令后捕获的报错。
 
 ## 开发
 
-方案对比、未决问题与交接记录在 [docs](https://github.com/42ans/ToolAntifriction/tree/main/docs) 下，版本差异手册的维护方式见 [docs/handbook.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/handbook.md)。
+实现说明、维护手册与调查记录在 [docs](https://github.com/42ans/ToolAntifriction/tree/main/docs) 下，版本差异手册的维护方式见 [docs/handbook.md](https://github.com/42ans/ToolAntifriction/blob/main/docs/handbook.md)。
 
 ## 许可
 

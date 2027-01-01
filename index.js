@@ -1,7 +1,7 @@
 /**
  * Host half of the antifriction bundle.
  *
- * Six capabilities, each behind its own switch:
+ * Seven capabilities, each behind its own switch:
  *
  * 1. The file-tool encoding contract is stated once, so a model stops guessing
  *    which encoder a `read` or `edit` used.
@@ -17,6 +17,9 @@
  * 6. A PowerShell command that assigns to `$HOME` or removes the user profile
  *    is rejected before it runs, and the reason is resident for every pwsh
  *    command, because the assignment fails without stopping the command.
+ * 7. Plugin inventory metadata is cached and filled in batches that yield to
+ *    the event loop, so opening the Web interface does not block every request
+ *    behind a synchronous locale and icon scan.
  *
  * Every switch is volatile, so the Settings page can change one while the
  * session runs: the contributions stay registered and read the current value
@@ -32,6 +35,7 @@ import { Config, normalizeConfig, readConfig } from './lib/config.js'
 import { attachVersionDiagnosis } from './lib/diagnose.js'
 import { encodingSectionText, homeGuardSectionText, longCallSectionText, runtimeFactsText } from './lib/facts.js'
 import { attachHomeGuard } from './lib/home-guard.js'
+import { attachInventoryCache } from './lib/inventory.js'
 import { createProber } from './lib/probe.js'
 import { registerRuntimeFactsTool } from './lib/tool.js'
 
@@ -103,4 +107,5 @@ export function apply(ctx, rawConfig) {
   attachVersionDiagnosis(ctx, current, prober)
   attachCancelPolicy(ctx, current)
   attachHomeGuard(ctx, current)
+  attachInventoryCache(ctx, current)
 }

@@ -31,13 +31,14 @@ window.__ModuleLoader__.load({
       { id: 'cancel', fields: ['cancelPreserveResult', 'cancelExplainCause'] },
       { id: 'background', fields: ['backgroundLongTasks'] },
       { id: 'safety', fields: ['homeDirectoryGuard'] },
+      { id: 'inventory', fields: ['pluginInventoryCache'] },
     ]
 
     const COPY = {
       en: {
         nav: 'Tool antifriction',
         title: 'DSH Tool Antifriction',
-        intro: 'Improves tool calls and prevents common errors and problems. Every capability below is a switch and applies to the next tool call.',
+        intro: 'Improves tool calls and prevents common errors and problems. Every capability below is a switch and applies the next time it is used.',
         groups: {
           encoding: 'Text encoding',
           runtime: 'Runtime identity',
@@ -45,6 +46,7 @@ window.__ModuleLoader__.load({
           cancel: 'Cancellation',
           background: 'Long calls',
           safety: 'Destructive commands',
+          inventory: 'Plugin inventory',
         },
         fields: {
           encodingFacts: {
@@ -79,6 +81,10 @@ window.__ModuleLoader__.load({
             label: 'Guard the PowerShell home directory',
             hint: 'Rejects a PowerShell command that assigns to `$HOME` or deletes the user profile or its contents before any statement runs, and explains the failed assignment and a safe cleanup target.',
           },
+          pluginInventoryCache: {
+            label: 'Cache plugin inventory metadata',
+            hint: 'Reuses plugin locale and icon metadata across inventory reads, in batches that yield to the event loop, so opening the Web interface leaves other requests responsive.',
+          },
         },
         loading: 'Reading the current configuration.',
         failed: 'The configuration could not be read.',
@@ -90,7 +96,7 @@ window.__ModuleLoader__.load({
       zh: {
         nav: '工具润滑剂',
         title: 'DSH 工具润滑剂',
-        intro: '优化工具调用，预防一些可能的常见错误与问题。下面每一项都是一个开关，改动作用于下一次工具调用。',
+        intro: '优化工具调用，预防一些可能的常见错误与问题。下面每一项都是一个开关，改动作用于下一次使用。',
         groups: {
           encoding: '文本编码',
           runtime: '运行时身份',
@@ -98,6 +104,7 @@ window.__ModuleLoader__.load({
           cancel: '取消',
           background: '长任务',
           safety: '破坏性操作',
+          inventory: '插件清单',
         },
         fields: {
           encodingFacts: {
@@ -131,6 +138,10 @@ window.__ModuleLoader__.load({
           homeDirectoryGuard: {
             label: '守护 PowerShell 用户目录',
             hint: '在 PowerShell 命令执行前，拒绝给 `$HOME` 赋值或以用户目录及其内容为目标的删除，并说明赋值失败的原因与可替代的清理目标。',
+          },
+          pluginInventoryCache: {
+            label: '缓存插件清单元数据',
+            hint: '在多次清单读取之间复用插件语言与图标元数据，分批读取并让出事件循环，打开 Web 界面时其他请求保持响应。',
           },
         },
         loading: '正在读取当前配置。',

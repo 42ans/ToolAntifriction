@@ -18,4 +18,5 @@
       # backgroundLongTasks: true
       # backgroundThresholdMs: 120000
       # homeDirectoryGuard: true
+      # pluginInventoryCache: true
       # maxFactChars: 2400

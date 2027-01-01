@@ -130,7 +130,7 @@ function textOf(tree) {
 function pluginContext(options = {}) {
   const registered = []
   const writes = []
-  let value = { encodingFacts: true, probeRuntimes: true, versionFactsInPrompt: true, versionDiagnosis: true, cancelPreserveResult: true, cancelExplainCause: true, backgroundLongTasks: true, homeDirectoryGuard: true, ...options.value }
+  let value = { encodingFacts: true, probeRuntimes: true, versionFactsInPrompt: true, versionDiagnosis: true, cancelPreserveResult: true, cancelExplainCause: true, backgroundLongTasks: true, homeDirectoryGuard: true, pluginInventoryCache: true, ...options.value }
   let revision = 0
   const ctx = {
     slots: {
@@ -201,7 +201,7 @@ test('the page renders the brand mark and every switch', async () => {
   assert.ok(brand !== undefined)
   assert.match(brand.props.dangerouslySetInnerHTML.__html, /42ANS Workshop/)
   const toggles = switches(tree)
-  assert.equal(toggles.length, 8)
+  assert.equal(toggles.length, 9)
   assert.deepEqual(toggles.map(toggle => toggle.props['aria-label']), [
     'State the encoding contract',
     'Probe the runtime',
@@ -211,6 +211,7 @@ test('the page renders the brand mark and every switch', async () => {
     'Name the cancellation source',
     'Require background runs for long calls',
     'Guard the PowerShell home directory',
+    'Cache plugin inventory metadata',
   ])
   assert.ok(toggles.every(toggle => toggle.props['aria-checked'] === true))
   assert.ok(toggles.every(toggle => toggle.props.type === 'button'))
@@ -252,7 +253,7 @@ test('the page speaks Chinese when the locale does', async () => {
   assert.match(textOf(tree), /DSH 工具润滑剂/)
   assert.match(textOf(tree), /文本编码/)
   assert.match(textOf(tree), /破坏性操作/)
-  assert.equal(switches(tree).length, 8)
+  assert.equal(switches(tree).length, 9)
   const section = registered.find(entry => entry.name === 'settings.section')
   assert.equal(section.entry.definition.label(), '工具润滑剂')
 })
