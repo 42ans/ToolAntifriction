@@ -21,7 +21,10 @@ npm 包名 `dsh-tool-antifriction`，仓库 `https://github.com/42ans/ToolAntifr
 | --- | --- | --- | --- | --- |
 | 0.2.0 | 2026-12-13 | `v0.2.0` | 20 个文件，44.7 kB | `sha512-BwffizKPxSYcKjk9TLifPVQgWvQOx6RvUsyLbwkOs6S7DgD11NbyiH7FWTo+3xRJexMBteFrqclC/0ll95VXXA==` |
 | 0.2.1 | 2026-12-13 | `v0.2.1` | 20 个文件，44.7 kB | `sha512-d/qxUeUSps6bwev1RkyR68YnA/I/oWjlr5huLSdtF9l/qe0flWj/4V6k6yedXahdxiBc3RnPs1jk1fmkmF9izQ==` |
+| 0.4.0 | 2027-01-01 | `v0.4.0` | 22 个文件，57.6 kB | `sha512-47cfqkOd40AuD+4nBTQMhZR7loj6bkX4L8OPVZ3D7+inrPjjawwv5DrUcN9AspZT3CzY5QTz61VMhlOlT8xnYw==` |
 
 0.2.1 只改描述与文案。`package.json` 与 `locale` 的中英文描述、设置页引言统一为「优化工具调用，预防一些可能的常见错误与问题」，没有行为变化。
+
+0.4.0 适配 DSH 0.4，新增用户目录保护与插件清单缓存。已安装 0.2.1 的 profile 需要先把 DSH 核心更新到 0.4 系列，再更新插件。
 
 已发布版本记录只列公开发布过的版本，后续版本的变化写入 [CHANGELOG](../CHANGELOG.md)。
